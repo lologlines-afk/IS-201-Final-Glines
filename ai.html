@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>BYU Trivia 🐾</title>
+
+<!-- Bootstrap + Icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+    body {
+        font-family: 'Segoe UI', sans-serif;
+        background: linear-gradient(to bottom right, #cfe9ff, #e6f4ff);
+        color: #002E5D;
+        text-align: center;
+        margin: 0;
+        padding: 0;
+    }
+
+    h1 {
+        font-size: 2.5em;
+        margin-top: 20px;
+    }
+
+    .quiz-container {
+        max-width: 700px;
+        margin: auto;
+        padding: 20px;
+    }
+
+    .question {
+        background: white;
+        padding: 20px;
+        margin: 15px 0;
+        border-radius: 15px;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+    }
+
+    button {
+        display: block;
+        width: 80%;
+        margin: 8px auto;
+        padding: 10px;
+        border: none;
+        border-radius: 25px;
+        background: #e6f0ff;
+        color: #002E5D;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #cce0ff;
+    }
+
+    .selected {
+        background: #002E5D;
+        color: white;
+    }
+
+    .correct {
+        background: #4CAF50 !important;
+        color: white;
+    }
+
+    .wrong {
+        background: #FF6B6B !important;
+        color: white;
+    }
+
+    #score {
+        margin: 20px;
+        font-size: 22px;
+        font-weight: bold;
+    }
+
+    /* POPUP */
+    #popup {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        display: none;
+        align-items: center;
+        justify-content: center;
+    }
+
+    #popupContent {
+        position: relative;
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        font-size: 1.5em;
+        text-align: center;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    #closeBtn {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        font-size: 20px;
+        cursor: pointer;
+        color: #999;
+    }
+
+    #closeBtn:hover {
+        color: black;
+    }
+
+    canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+    }
+
+    /* NAVBAR FIXES */
+    .nav-link {
+        color: #002E5D !important;
+        font-weight: 600;
+    }
+
+    .nav-link:hover {
+        text-decoration: underline;
+    }
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-light" id="mainNav"
+     style="background: linear-gradient(to right, #cfe9ff, #e6f4ff); box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+
+    <div class="container px-4 px-lg-5">
+
+        <button class="navbar-toggler" type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navbarResponsive"
+            aria-controls="navbarResponsive"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
+            style="border: 1px solid #002E5D; color:#002E5D;">
+            Menu <i class="fas fa-bars"></i>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarResponsive">
+            <ul class="navbar-nav ms-auto py-4 py-lg-0">
+
+                <li class="nav-item">
+                    <a class="nav-link px-lg-3 py-3 py-lg-4" href="index.html">About Me</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link px-lg-3 py-3 py-lg-4" href="about.html">BYU Experience</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link px-lg-3 py-3 py-lg-4" href="ai.html">Trivia Game 🐾</a>
+                </li>
+
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<h1>🐾 BYU Trivia 🐾</h1>
+<p>Test your Cougar knowledge 💙</p>
+
+<div class="quiz-container" id="quiz"></div>
+<div id="score">Score: 0 / 7</div>
+
+<!-- POPUP -->
+<div id="popup">
+    <div id="popupContent">
+        <span id="closeBtn" onclick="closePopup()">✖</span>
+        🎉 You got them all right! True Cougar 🐾 💙
+    </div>
+</div>
+
+<canvas id="confetti"></canvas>
+
+<script>
+const questions = [
+    { question: "In what year was BYU officially founded?", options: ["1875","1890","1903"], answer: 0 },
+    { question: "What is the name of BYU’s honor code?", options: ["Cougar Code","Honor Code","BYU Standards"], answer: 1 },
+    { question: "Which famous quarterback attended BYU?", options: ["Tom Brady","Steve Young","Peyton Manning"], answer: 1 },
+    { question: "What mountain overlooks BYU campus?", options: ["Timpanogos","Cascade","Y Mountain"], answer: 2 },
+    { question: "What is the name of BYU’s main library?", options: ["Harold B. Lee Library","Joseph Smith Library","Cougar Library"], answer: 0 },
+    { question: "BYU is owned by which organization?", options: ["Utah State","The LDS Church","Federal Government"], answer: 1 },
+    { question: "What is the name of BYU’s student section at games?", options: ["The ROC","The Den","The Pride"], answer: 0 }
+];
+
+let userAnswers = new Array(questions.length).fill(null);
+
+function renderQuiz() {
+    const quizDiv = document.getElementById("quiz");
+    quizDiv.innerHTML = "";
+
+    questions.forEach((q, index) => {
+        const div = document.createElement("div");
+        div.className = "question";
+
+        let html = `<p><strong>${index + 1}. ${q.question}</strong></p>`;
+
+        ["A","B","C"].forEach((letter, i) => {
+            let className = "";
+            if (userAnswers[index] !== null) {
+                if (i === q.answer) className = "correct";
+                else if (userAnswers[index] === i) className = "wrong";
+            }
+
+            if (userAnswers[index] === i) className += " selected";
+
+            html += `<button class="${className}" onclick="selectAnswer(${index}, ${i})">
+                        ${letter}: ${q.options[i]}
+                     </button>`;
+        });
+
+        div.innerHTML = html;
+        quizDiv.appendChild(div);
+    });
+}
+
+function selectAnswer(qIndex, optionIndex) {
+    userAnswers[qIndex] = optionIndex;
+    updateScore();
+    renderQuiz();
+    checkWin();
+}
+
+function updateScore() {
+    let score = 0;
+    userAnswers.forEach((ans, i) => {
+        if (ans === questions[i].answer) score++;
+    });
+    document.getElementById("score").innerText = `Score: ${score} / 7 🐾`;
+}
+
+function checkWin() {
+    if (userAnswers.every((ans, i) => ans === questions[i].answer)) {
+        document.getElementById("popup").style.display = "flex";
+        startConfetti();
+    }
+}
+
+function closePopup() {
+    document.getElementById("popup").style.display = "none";
+    userAnswers = new Array(questions.length).fill(null);
+    confetti = [];
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    updateScore();
+    renderQuiz();
+}
+
+/* CONFETTI */
+const canvas = document.getElementById("confetti");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let confetti = [];
+
+function startConfetti() {
+    for (let i = 0; i < 120; i++) {
+        confetti.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 3 + 1,
+            d: Math.random() * 50
+        });
+    }
+    drawConfetti();
+}
+
+function drawConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#002E5D";
+
+    confetti.forEach(c => {
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+        ctx.fill();
+    });
+
+    updateConfetti();
+    requestAnimationFrame(drawConfetti);
+}
+
+function updateConfetti() {
+    confetti.forEach(c => {
+        c.y += Math.cos(c.d) + 1;
+        if (c.y > canvas.height) {
+            c.y = 0;
+            c.x = Math.random() * canvas.width;
+        }
+    });
+}
+
+renderQuiz();
+</script>
+
+</body>
+</html>
